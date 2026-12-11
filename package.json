@@ -1,0 +1,86 @@
+{
+  "name": "etch-studio",
+  "productName": "Etch Studio",
+  "version": "2.0.0",
+  "description": "A playful paint studio with liquid ripples, neon brushes, particles, symmetry and effects.",
+  "main": "desktop/main.js",
+  "author": "vasanthcodes",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "serve": "python3 -m http.server 8080",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "build": {
+    "appId": "com.vasanthcodes.etchstudio",
+    "productName": "Etch Studio",
+    "copyright": "Etch Studio",
+    "artifactName": "Etch-Studio-${version}-${arch}.${ext}",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "manifest.webmanifest",
+      "css/**",
+      "js/**",
+      "assets/**",
+      "desktop/main.js",
+      "package.json"
+    ],
+    "afterPack": "desktop/adhoc-sign.js",
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "icon": "build/icon.png",
+      "identity": null,
+      "darkModeSupport": true,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "Etch Studio",
+      "background": "build/background.png",
+      "iconSize": 96,
+      "window": {
+        "width": 540,
+        "height": 380
+      },
+      "contents": [
+        {
+          "x": 140,
+          "y": 200,
+          "type": "file"
+        },
+        {
+          "x": 400,
+          "y": 200,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "category": "Graphics"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

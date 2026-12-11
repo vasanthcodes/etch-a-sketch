@@ -2,41 +2,175 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Etch-a-Sketch</title>
-    <script src="./main.js" defer></script>
-    <link rel="stylesheet" href="./style.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Etch Studio</title>
+    <meta name="description" content="Etch Studio — a playful paint studio with liquid ripples, neon brushes, particles, symmetry and effects." />
+    <meta name="theme-color" content="#0b0a14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Etch Studio" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="css/app.css" />
+    <script src="js/icons.js" defer></script>
+    <script src="js/water.js" defer></script>
+    <script src="js/fx.js" defer></script>
+    <script src="js/filters.js" defer></script>
+    <script src="js/app.js" defer></script>
   </head>
   <body>
-    <header>Etch-a-Sketch</header>
-    <div class="div1">
-      <p>
-        Enter the dimensions of the grid :
-        <input class="input-grid" type="number" placeholder="max 200" />
-        <button id="confirmGridNumber">Enter</button>
-        <button id="reset">Reset</button>
-        <button id="click">Click mode</button>
-        <button id="random">Random color mode</button>
-      </p>
-      <p style="margin-left: 6px">
-        Select your color :
-        <input
-          type="color"
-          name="colorpicker"
-          id="colorpick"
-          style="height: 20px"
-        />
-      </p>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <header class="topbar glass">
+      <div class="brand">
+        <span class="brand-mark" data-icon="logo"></span>
+        <span class="brand-name">Etch <b>Studio</b></span>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" data-action="new" data-icon="new" data-tip="New canvas" aria-label="New canvas"></button>
+        <button class="icon-btn" data-action="open" data-icon="open" data-tip="Open image  ⌘O" aria-label="Open image"></button>
+        <button class="icon-btn" data-action="save" data-icon="save" data-tip="Save PNG  ⌘S" aria-label="Save PNG"></button>
+        <span class="sep"></span>
+        <button class="icon-btn" data-action="undo" data-icon="undo" data-tip="Undo  ⌘Z" aria-label="Undo"></button>
+        <button class="icon-btn" data-action="redo" data-icon="redo" data-tip="Redo  ⇧⌘Z" aria-label="Redo"></button>
+        <span class="sep"></span>
+        <button class="icon-btn" data-action="shake" data-icon="shake" data-tip="Shake to clear" aria-label="Shake to clear"></button>
+        <button class="icon-btn fancy" data-action="effects" data-icon="wand" data-tip="Effects  ⇧E" aria-label="Effects"></button>
+      </div>
+    </header>
+
+    <nav class="toolbar glass" id="toolbar" aria-label="Tools"><span class="tool-indicator" id="toolIndicator"></span></nav>
+
+    <div class="scrim" id="scrim"></div>
+
+    <aside class="panel glass" id="panel" aria-label="Tool options">
+      <div class="sheet-handle"></div>
+      <div class="tool-head" id="toolHead">
+        <div class="tool-head-icon" id="toolHeadIcon"></div>
+        <div><h2 id="toolName">Brush</h2><p id="toolDesc"></p></div>
+      </div>
+
+      <section class="sec">
+        <div class="color-row">
+          <div class="chips" id="chips">
+            <button class="chip primary" id="chipPrimary" aria-label="Primary color (left click)"></button>
+            <button class="chip secondary" id="chipSecondary" aria-label="Secondary color (right click) — tap to swap"></button>
+            <button class="mini" id="swapColors" data-icon="swap" aria-label="Swap colors"></button>
+          </div>
+          <label class="custom-color"><input type="color" id="colorInput" aria-label="Custom color" /><span>Custom</span></label>
+        </div>
+        <div class="swatches" id="swatches"></div>
+        <div class="recent" id="recent"></div>
+      </section>
+
+      <section class="sec" data-show="shape">
+        <p class="sec-title">Shape</p>
+        <div class="seg" id="shapeSeg"></div>
+        <div class="seg" id="fillSeg">
+          <button data-v="outline">Outline</button><button data-v="fill">Fill</button><button data-v="both">Both</button>
+        </div>
+      </section>
+
+      <section class="sec" data-show="size">
+        <label class="row" for="size"><span id="sizeLabel">Size</span><output id="sizeOut"></output></label>
+        <input type="range" id="size" min="1" max="120" />
+      </section>
+
+      <section class="sec" data-show="opacity">
+        <label class="row" for="opacity"><span>Opacity</span><output id="opacityOut"></output></label>
+        <input type="range" id="opacity" min="5" max="100" />
+      </section>
+
+      <section class="sec" data-show="smooth">
+        <label class="row" for="smooth"><span>Smoothing</span><output id="smoothOut"></output></label>
+        <input type="range" id="smooth" min="0" max="100" />
+      </section>
+
+      <section class="sec" data-show="grid">
+        <label class="row" for="gridN"><span>Grid</span><output id="gridOut"></output></label>
+        <input type="range" id="gridN" min="4" max="128" />
+        <label class="toggle"><span>Show grid lines</span><span class="switch"><input type="checkbox" id="showGrid" /><span></span></span></label>
+      </section>
+
+      <section class="sec" data-show="tol">
+        <label class="row" for="tol"><span>Tolerance</span><output id="tolOut"></output></label>
+        <input type="range" id="tol" min="0" max="160" />
+      </section>
+
+      <section class="sec" data-show="font">
+        <p class="sec-title">Font</p>
+        <select id="font">
+          <option value="sans">Sans</option>
+          <option value="round">Rounded</option>
+          <option value="serif">Serif</option>
+          <option value="mono">Mono</option>
+          <option value="hand">Handwritten</option>
+        </select>
+        <label class="toggle"><span>Bold</span><span class="switch"><input type="checkbox" id="bold" /><span></span></span></label>
+      </section>
+
+      <section class="sec" data-show="water">
+        <p class="sec-title">Liquid</p>
+        <div class="btn-row">
+          <button class="btn" id="rainBtn" data-icon-l="rain">Rain</button>
+          <button class="btn" id="freezeBtn" data-icon-l="freeze">Freeze ripples</button>
+        </div>
+      </section>
+
+      <section class="sec" data-show="sym">
+        <p class="sec-title">Symmetry</p>
+        <div class="seg" id="symSeg">
+          <button data-v="off">Off</button><button data-v="mirror">Mirror</button><button data-v="quad">Quad</button><button data-v="radial6">6×</button><button data-v="kaleido8">Kaleido</button>
+        </div>
+      </section>
+
+      <section class="sec">
+        <p class="sec-title">Paper</p>
+        <div class="papers" id="papers"></div>
+      </section>
+
+      <section class="sec">
+        <p class="sec-title">Magic</p>
+        <label class="toggle"><span>Sparkle trails<small>Particles follow your strokes</small></span><span class="switch"><input type="checkbox" id="sparkles" /><span></span></span></label>
+        <label class="toggle"><span>Liquid splashes<small>Fills &amp; shakes ripple the canvas</small></span><span class="switch"><input type="checkbox" id="splashes" /><span></span></span></label>
+        <label class="toggle" id="motionRow" hidden><span>Shake device to clear<small>Like the classic toy</small></span><span class="switch"><input type="checkbox" id="motion" /><span></span></span></label>
+      </section>
+
+      <p class="foot" id="foot"></p>
+    </aside>
+
+    <main id="stage">
+      <div id="board">
+        <canvas id="doc"></canvas>
+        <canvas id="water"></canvas>
+        <canvas id="live"></canvas>
+        <canvas id="ghost"></canvas>
+        <canvas id="grid"></canvas>
+        <div class="hint" id="hint">Make something wonderful ✦<small id="hintSmall"></small></div>
+      </div>
+    </main>
+
+    <canvas id="fx"></canvas>
+    <textarea id="textEdit" spellcheck="false" rows="1" aria-label="Text"></textarea>
+
+    <div class="modal" id="effects" role="dialog" aria-modal="true" aria-label="Effects">
+      <div class="modal-card glass">
+        <header><h2>Effects</h2><button class="icon-btn" data-close data-icon="close" aria-label="Close"></button></header>
+        <div class="fx-grid" id="fxGrid"></div>
+        <h3>Liquid &amp; motion</h3>
+        <div class="btn-row">
+          <button class="btn" data-action="splash" data-icon-l="splash">Splash</button>
+          <button class="btn" data-action="rain" id="rainBtn2" data-icon-l="rain">Rain</button>
+          <button class="btn" data-action="freeze" data-icon-l="freeze">Freeze ripples</button>
+          <button class="btn" data-action="shake" data-icon-l="shake">Shake clear</button>
+        </div>
+      </div>
     </div>
-    <div class="container"></div>
-    <div class="note">
-      Note: To go back to single color, click on Reset button.
-    </div>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <div class="drop" id="drop">Drop an image to open it</div>
+    <input type="file" id="fileInput" accept="image/*" hidden />
   </body>
 </html>
